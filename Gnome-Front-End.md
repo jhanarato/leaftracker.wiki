@@ -1,0 +1,1 @@
+I'll be developing the user interface in Gnome. PyGObject seems to be the starting place. I'll keep my notes here.
