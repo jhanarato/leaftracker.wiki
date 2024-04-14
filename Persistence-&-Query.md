@@ -7,6 +7,3 @@ These are used extensively on SuttaCentral.net and I'd like to get to know both.
 
 # Elasticsearch & Kibana
 
-When presented with a request from Kibana for an enrollment token, you might need to set the password. On my machine:
-
-`sudo /usr/share/elasticsearch/bin/elasticsearch-reset-password -i -u elastic --url https://localhost:9200`
