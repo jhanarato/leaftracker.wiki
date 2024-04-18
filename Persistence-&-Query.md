@@ -7,3 +7,8 @@ These are used extensively on SuttaCentral.net and I'd like to get to know both.
 
 # Elasticsearch & Kibana
 
+Elasticsearch uses optimistic concurrency:
+
+https://www.elastic.co/guide/en/elasticsearch/reference/current/optimistic-concurrency-control.html
+
+> Elasticsearch can then use the sequence number of operations to make sure a newer document version is never overridden by a change that has a smaller sequence number assigned to it.
