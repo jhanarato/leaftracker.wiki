@@ -16,3 +16,13 @@ https://www.elastic.co/guide/en/elasticsearch/reference/current/optimistic-concu
 ### Elasticsearch can be backed up
 
 https://www.elastic.co/guide/en/elasticsearch/reference/current/snapshot-restore.html
+
+### Python has 2 APIs
+
+The "thin layer" API:
+
+https://elasticsearch-py.readthedocs.io/en/latest/
+
+The "domain specific language" API:
+
+https://elasticsearch-dsl.readthedocs.io/en/latest/
