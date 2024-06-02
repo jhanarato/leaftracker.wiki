@@ -149,3 +149,85 @@ class SpeciesRepository:
         self._added.clear()
 ```
 
+# The Payoff
+
+So all of this scaffolding - why bother? And what is the `Species` class I've referred to above? Well, it's this:
+
+```py
+class Species:
+    def __init__(self, name: ScientificName, reference: str | None = None):
+        self.reference = reference
+        self.scientific_names: list[ScientificName] = [name]
+        self.common_names: list[str] = []
+        self.web_references: list[WebReference] = []
+        self.photos: list[Photo] = []
+
+    def __repr__(self):
+        return f"<Species {self.reference}>"
+
+    def __eq__(self, other):
+        if not isinstance(other, Species):
+            return False
+        return other.reference == self.reference
+
+    def __hash__(self):
+        return hash(self.reference)
+
+    def new_scientific_name(self, name: ScientificName):
+        self.scientific_names.append(name)
+
+    def current_scientific_name(self) -> ScientificName:
+        return self.scientific_names[-1]
+```
+
+It's a pure Python class with a few dependencies on the standard library, mainly the dataclasses. It represents an entity in the domain. From time to time a species will have it's scientific name changed. I refer to it as a "scientific name" since our domain is revegetation. Sometimes I'll need to order the same plant, but it has a new name, or the name changes after it has been planted in a plot. 
+
+A "species" is an entity [in DDD speak](https://martinfowler.com/bliki/EvansClassification.html) whilst we can model our scientific names as value objects. 
+
+We're not writing software for taxonomists, so our "ubiquitous language" doesn't refer to this as a "taxon name". Taxonomy is a complicated domain in itself, and renaming a plant has [all sorts of rules and logic behind it](https://florabase.dbca.wa.gov.au/search/current/743). 
+
+Our scaffolding lets us model species and how they change over time and interact with other parts of the domain. When we use the `Species` class in the service layer we only refer to the `UnitOfWork` protocol, not its Elasticsearch implementation. When we rename a species, we don't need to know that an index refresh is required to make the changes available for retrieval. So what does that look like?
+
+# The Service Layer
+
+The use cases are implemented in such a way as to not expose the domain to the client code. Here's how we manage our species:
+
+```py
+def add_species(genus: str, species: str, uow: UnitOfWork) -> str:
+    species = Species(
+        ScientificName(genus=genus, species=species)
+    )
+
+    with uow:
+        uow.species().add(species)
+        uow.commit()
+
+    return species.reference
+
+
+def rename_species(reference: str, genus: str, species: str, uow: UnitOfWork) -> None:
+    new_name = ScientificName(genus=genus, species=species)
+
+    with uow:
+        species = uow.species().get(reference)
+        species.new_scientific_name(new_name)
+        uow.commit()
+```
+
+No mention of Elasticsearch at all! And we can test these functions with a fake or two:
+
+```py
+def test_rename_species():
+    uow = FakeUnitOfWork()
+    reference = add_species("Baumea", "juncea", uow)
+    assert reference == "species-0001"
+    species = uow.species().get("species-0001")
+    assert species.current_scientific_name() == ScientificName("Baumea", "juncea")
+    rename_species("species-0001", "Machaerina", "juncea", uow)
+    species = uow.species().get("species-0001")
+    assert species.current_scientific_name() == ScientificName("Machaerina", "juncea")
+```
+
+# Conclusion
+
+I've dipped my toe into the large pool that is Domain Driven Design. My domain is fairly simple, but could become more complex over time as features are added. I have not yet hooked up everything to a user interface but I can see how that can be a thin layer over a feature-rich model. It's been a lot of fun!
