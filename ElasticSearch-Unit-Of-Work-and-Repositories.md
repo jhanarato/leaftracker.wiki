@@ -230,4 +230,7 @@ def test_rename_species():
 
 # Conclusion
 
-I've dipped my toe into the deep pool that is Domain Driven Design. My domain is fairly simple, but could become more complex over time as features are added. I have not yet hooked up everything to a user interface but I can see how that can be a thin layer over a feature-rich model. I haven't gone so far as to introduce an event bus, as described in Part 2 of *Architecture Patterns with Python*. That could be interesting, but time is limited. All in all it's been fascinating.
+I've dipped my toe into the deep pool that is Domain Driven Design. My domain is fairly simple, but could become more complex over time as features are added. I have not yet hooked up everything to a user interface but I can see how that can be a thin layer over a feature-rich model. I haven't gone so far as to introduce an event bus, as described in Part 2 of *Architecture Patterns with Python*. That could be interesting, but I wanted to limit the scope.
+
+Also to keep in mind: there are holes everywhere. It all hangs together, but some things won't be persisted, many errors will be ignored and so forth. As the application side of things comes together I'll fill in the holes as I go. 
+
